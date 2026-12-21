@@ -1,26 +1,33 @@
-document.addEventListener('DOMContentLoaded', function() {
+/* =========================================================
+   墨韻詞林 · 全站導覽列與次級快篩列 (nav.js)
+========================================================= */
+
+document.addEventListener('DOMContentLoaded', function () {
+    // 確保 favicon 一致
     const existingIcons = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]');
     existingIcons.forEach(el => el.remove());
-
     const favicon = document.createElement('link');
     favicon.rel = 'icon';
-    // 建議使用絕對路徑，若在同層級則維持 favicon.ico
     favicon.href = 'favicon.ico';
     favicon.type = 'image/x-icon';
     document.head.appendChild(favicon);
 
-    const currentPage = window.location.pathname.split("/").pop() || "index.html";
-    const isSearchPage = currentPage.includes('index.html') || currentPage === '';
+    const currentPage = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const isGamePage = currentPage.includes('game.html');
+    const isSearchPage = !isGamePage;
 
-    // 1. 產生導覽列結構（包含漢堡選單按鈕）
     const navHTML = `
         <div class="nav-wrapper">
-            <nav class="global-nav">
+            <nav class="global-nav" aria-label="主導覽列">
                 <div class="nav-container">
-                    <div class="nav-brand">四字成語暨詞彙查詢系統</div>
-                    
-                    <!-- 漢堡按鈕 -->
-                    <button class="nav-toggle" id="navToggle" aria-label="切換選單">
+                    <a href="index.html" class="nav-brand">
+                        <span class="nav-brand-seal" aria-hidden="true">詞林</span>
+                        <span class="nav-brand-text">
+                            <span class="nav-brand-title">墨韻詞林</span>
+                        </span>
+                    </a>
+
+                    <button class="nav-toggle" id="navToggle" aria-label="切換選單" aria-expanded="false">
                         <span></span>
                         <span></span>
                         <span></span>
@@ -28,21 +35,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     <div class="nav-links" id="navLinks">
                         <a href="index.html" class="${isSearchPage ? 'active' : ''}">成語查詢</a>
-                        <a href="game.html" class="${currentPage.includes('game.html') ? 'active' : ''}">擂台挑戰</a>
+                        <a href="game.html" class="${isGamePage ? 'active' : ''}">成語遊戲</a>
                     </div>
                 </div>
             </nav>
-            
+
             ${isSearchPage ? `
-            <div class="search-subnav" id="searchSubNav">
+            <div class="search-subnav" id="searchSubNav" aria-label="快速定字篩選">
                 <div class="subnav-container">
-                    <span class="subnav-label">快速篩選</span>
+                    <span class="subnav-label">定字快篩</span>
                     <div class="mini-grid">
-                        <input type="text" class="input-mini" data-index="0" maxlength="1" placeholder="">
-                        <input type="text" class="input-mini" data-index="1" maxlength="1" placeholder="">
-                        <input type="text" class="input-mini" data-index="2" maxlength="1" placeholder="">
-                        <input type="text" class="input-mini" data-index="3" maxlength="1" placeholder="">
+                        <input type="text" class="input-mini" data-index="0" maxlength="1" aria-label="第一字" autocomplete="off">
+                        <input type="text" class="input-mini" data-index="1" maxlength="1" aria-label="第二字" autocomplete="off">
+                        <input type="text" class="input-mini" data-index="2" maxlength="1" aria-label="第三字" autocomplete="off">
+                        <input type="text" class="input-mini" data-index="3" maxlength="1" aria-label="第四字" autocomplete="off">
                     </div>
+                    <button type="button" class="subnav-clear" id="subnavClearBtn">清空</button>
                 </div>
             </div>
             ` : ''}
@@ -51,49 +59,71 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.body.insertAdjacentHTML('afterbegin', navHTML);
 
-    // 2. 處理漢堡選單點擊
+    // 行動版選單切換
     const navToggle = document.getElementById('navToggle');
     const navLinks = document.getElementById('navLinks');
-    
-    if (navToggle) {
+    if (navToggle && navLinks) {
         navToggle.addEventListener('click', () => {
-            navToggle.classList.toggle('is-active');
-            navLinks.classList.toggle('is-visible');
+            const open = navToggle.classList.toggle('is-active');
+            navLinks.classList.toggle('is-visible', open);
+            navToggle.setAttribute('aria-expanded', String(open));
         });
     }
 
-    // 3. 處理搜尋頁面邏輯
+    // 查詢頁：次級搜尋列連動與滾動顯示
     if (isSearchPage) {
         const subNav = document.getElementById('searchSubNav');
         const miniInputs = document.querySelectorAll('.input-mini');
-        
+        const clearBtn = document.getElementById('subnavClearBtn');
+
         window.addEventListener('scroll', () => {
             const mainSearchSection = document.getElementById('mainSearchSection');
-            if (mainSearchSection) {
-                const rect = mainSearchSection.getBoundingClientRect();
-                if (rect.bottom < 60) {
-                    subNav.classList.add('visible');
-                } else {
-                    subNav.classList.remove('visible');
-                }
-            }
-        });
+            if (!mainSearchSection || !subNav) return;
+            const rect = mainSearchSection.getBoundingClientRect();
+            subNav.classList.toggle('visible', rect.bottom < 70);
+        }, { passive: true });
 
         miniInputs.forEach((mini, idx) => {
-            mini.addEventListener('input', (e) => {
-                const val = e.target.value;
-                document.querySelectorAll(`[data-index="${idx}"]`).forEach(el => {
-                    if (el !== e.target) el.value = val;
-                });
-                if (typeof showResults === 'function') showResults();
+            let isComposing = false;
+            mini.addEventListener('compositionstart', () => { isComposing = true; });
+            mini.addEventListener('compositionend', (e) => {
+                isComposing = false;
+                syncMiniInput(idx, e.target.value, e.target);
+                if (e.target.value.trim().length >= 1 && miniInputs[idx + 1]) {
+                    miniInputs[idx + 1].focus();
+                }
             });
-
-            mini.addEventListener('keyup', (e) => {
-                if (e.target.value.length >= 1 && e.key !== 'Backspace') {
-                    const next = miniInputs[idx + 1];
-                    if (next) next.focus();
+            mini.addEventListener('input', (e) => {
+                if (isComposing) return;
+                syncMiniInput(idx, e.target.value, e.target);
+                if (e.target.value.trim().length >= 1 && miniInputs[idx + 1]) {
+                    miniInputs[idx + 1].focus();
+                }
+            });
+            mini.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !mini.value && miniInputs[idx - 1]) {
+                    miniInputs[idx - 1].focus();
                 }
             });
         });
+
+        function syncMiniInput(idx, val, sourceEl) {
+            const char = val.trim().slice(0, 1);
+            if (sourceEl.value !== char) sourceEl.value = char;
+            document.querySelectorAll(`[data-index="${idx}"]`).forEach(el => {
+                if (el !== sourceEl) el.value = char;
+            });
+            if (typeof window.onPositionSearchInput === 'function') {
+                window.onPositionSearchInput();
+            }
+        }
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (typeof window.clearPositionInputs === 'function') {
+                    window.clearPositionInputs();
+                }
+            });
+        }
     }
 });

@@ -7,922 +7,407 @@
     <meta charset="UTF-8">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>雅集遊藝｜四字成語小遊戲館 · 漫步時光</title>
+    <meta name="description" content="四款古典文藝風格成語小遊戲：成語擂台挑戰賽、飛花成語接龍、觀義猜成語、字海尋珠四字拼盤，結合教育部國語辭典與成語典。">
 
-    <title>四字成語暨詞彙查詢系統 - 成語擂台挑戰賽｜漫步時光</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-
-   
-
-    <!-- nav (假設路徑正確) -->
-
+    <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="nav.css">
-
-    <script src="nav.js"></script>
-
-
-
-    <!-- style -->
-
     <link rel="stylesheet" href="game.css">
-
-
-
+    <script src="nav.js" defer></script>
+    <script src="data-loader.js" defer></script>
+    <script src="game.js" defer></script>
 </head>
 
 <body>
 
 
 
-    <!-- 開始介面 -->
+    <!-- 載入中墨韻遮罩 -->
+    <div id="loader-overlay">
+        <div class="loader-seal">雅集</div>
+        <div class="loader-text" id="loader-status">正在備妥筆墨與典籍...</div>
+        <div id="progress-percent">0%</div>
+    </div>
 
-    <div id="scene-start" class="scene active">
+    <main class="game-shell">
 
-        <div class="game-card">
+        <!-- =====================================================
+             場景 0：雅集遊藝大廳 (Lobby)
+        ===================================================== -->
+        <section id="scene-lobby" class="scene active">
+            <div class="lobby-hero classical-card with-corners">
+                <div class="lobby-hero-bar">
+                    <div class="lobby-hero-left">
+                        <span class="seal-stamp seal-solid">雅集</span>
+                        <div>
+                            <h1 class="lobby-title">成語遊藝館</h1>
+                            <p class="lobby-poetic">擇一雅戲，執筆開局</p>
+                        </div>
+                    </div>
 
-            <h1 style="color: var(--accent-red); font-family: var(--serif); font-size: 2.3rem; margin-bottom: 12px; font-weight: 700;">成語擂台挑戰賽</h1>
-
-           
-
-            <div class="art-intro">
-
-                <span>文海浮沈，墨韻留香。</span>
-
-                <span>一字一句，皆是千載智慧之結晶。</span>
-
-                <span>邀君執筆，共赴這場文字擂台賽。</span>
-
+                    <div class="player-bar">
+                        <label for="player-name" class="player-label">名號</label>
+                        <input type="text" id="player-name" class="player-name-input" placeholder="無名墨客" maxlength="10" autocomplete="off">
+                    </div>
+                </div>
             </div>
 
+            <div class="games-grid">
+                <!-- 遊戲一：成語擂台 -->
+                <article class="game-mode-card classical-card">
+                    <div class="mode-card-head">
+                        <span class="seal-stamp seal-outline">擂台</span>
+                        <div>
+                            <h2>成語擂台</h2>
+                            <span class="mode-tag">依提示字填空，限時闖關</span>
+                        </div>
+                    </div>
+                    <div class="mode-options">
+                        <label class="mini-checkbox">
+                            <input type="checkbox" id="opt-anticheat" checked>
+                            <span>防切窗監考</span>
+                        </label>
+                    </div>
+                    <div class="mode-card-foot">
+                        <span class="best-badge">最高 <strong id="best-arena">0</strong> 關</span>
+                        <button type="button" class="btn btn-cinnabar btn-sm" id="startArenaBtn">開始</button>
+                    </div>
+                </article>
 
+                <!-- 遊戲二：飛花成語接龍 -->
+                <article class="game-mode-card classical-card">
+                    <div class="mode-card-head">
+                        <span class="seal-stamp seal-outline">接龍</span>
+                        <div>
+                            <h2>成語接龍</h2>
+                            <span class="mode-tag">與電腦輪流首尾相接</span>
+                        </div>
+                    </div>
+                    <div class="mode-options">
+                        <div class="seg-group" role="group" aria-label="接龍規則">
+                            <button type="button" class="seg-btn active" data-chain-rule="exact">同字</button>
+                            <button type="button" class="seg-btn" data-chain-rule="homophone" id="btnHomophoneRule">同音</button>
+                        </div>
+                    </div>
+                    <div class="mode-card-foot">
+                        <span class="best-badge">最高 <strong id="best-chain">0</strong> 句</span>
+                        <button type="button" class="btn btn-celadon btn-sm" id="startChainBtn">開始</button>
+                    </div>
+                </article>
 
-            <div style="margin: 20px 0;">
+                <!-- 遊戲三：觀義猜成語 -->
+                <article class="game-mode-card classical-card">
+                    <div class="mode-card-head">
+                        <span class="seal-stamp seal-outline">拾貝</span>
+                        <div>
+                            <h2>觀義猜詞</h2>
+                            <span class="mode-tag">看釋義猜出正確成語</span>
+                        </div>
+                    </div>
+                    <div class="mode-options">
+                        <div class="seg-group" role="group" aria-label="猜題模式">
+                            <button type="button" class="seg-btn active" data-quiz-mode="choice">四選一</button>
+                            <button type="button" class="seg-btn" data-quiz-mode="write">默寫</button>
+                        </div>
+                    </div>
+                    <div class="mode-card-foot">
+                        <span class="best-badge">最高 <strong id="best-quiz">0</strong> 題</span>
+                        <button type="button" class="btn btn-gold btn-sm" id="startQuizBtn">開始</button>
+                    </div>
+                </article>
 
-                <input type="text" id="player-name" placeholder="請輸入您的名號" maxlength="8" style="padding:12px; text-align:center; font-size:1.1rem; border:1px solid var(--border-color); border-radius:4px; width: 220px; outline: none; font-family: var(--serif);">
+                <!-- 遊戲四：字海尋珠 -->
+                <article class="game-mode-card classical-card">
+                    <div class="mode-card-head">
+                        <span class="seal-stamp seal-outline">尋珠</span>
+                        <div>
+                            <h2>字海尋珠</h2>
+                            <span class="mode-tag">在 16 字盤中點出 4 個成語</span>
+                        </div>
+                    </div>
+                    <div class="mode-options">
+                        <span class="mode-note">免打字 · 點選四字成詞</span>
+                    </div>
+                    <div class="mode-card-foot">
+                        <span class="best-badge">最高 <strong id="best-puzzle">0</strong> 盤</span>
+                        <button type="button" class="btn btn-cinnabar btn-sm" id="startPuzzleBtn">開始</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             場景 1：遊戲一 — 成語擂台挑戰賽
+        ===================================================== -->
+        <section id="scene-arena" class="scene">
+            <div class="game-board classical-card with-corners">
+                <div class="board-topbar">
+                    <button type="button" class="btn btn-ghost btn-sm" data-back-lobby>← 返回</button>
+                    <span class="board-title">成語擂台</span>
+                    <span class="mode-pill" id="arenaAntiCheatBadge">監考</span>
+                </div>
+
+                <div class="stats-dashboard">
+                    <div class="stat-item">
+                        <span class="stat-label">挑戰者</span>
+                        <span class="stat-value" id="arena-display-name">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">勝場</span>
+                        <span class="stat-value">🏆 <span id="arena-score">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">元氣</span>
+                        <span class="stat-value" id="arena-hp">❤️ ×3</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">延時 / 錦囊</span>
+                        <span class="stat-value"><span id="arena-clocks">⏳×3</span> · <span id="arena-hints">📜×3</span></span>
+                    </div>
+                </div>
+
+                <div class="timer-track"><div class="timer-fill" id="arena-timer-bar"></div></div>
+
+                <p class="sub-hint" id="arena-potential-count"></p>
+
+                <div class="idiom-grid" id="arena-grid"></div>
+
+                <div class="hint-banner" id="arena-hint-box" style="display: none;"></div>
+                <div class="feedback-msg" id="arena-msg"></div>
+
+                <div class="btn-row">
+                    <button type="button" class="btn btn-cinnabar" id="arena-submit-btn">提交</button>
+                    <button type="button" class="btn btn-gold" id="arena-clock-btn">⏳ +15s</button>
+                    <button type="button" class="btn btn-celadon" id="arena-hint-btn">📜 提示</button>
+                    <button type="button" class="btn btn-ghost" id="arena-giveup-btn">放棄</button>
+                </div>
 
             </div>
+        </section>
 
-           
+        <!-- 擂台小憩介面 -->
+        <section id="scene-rest" class="scene">
+            <div class="game-board classical-card with-corners center-board">
+                <span class="seal-stamp seal-solid" style="margin-bottom: 14px;">小憩</span>
+                <h2 class="rest-heading">烹茶小憩 · 養精蓄銳</h2>
+                <p class="rest-sub">身經百戰，文采斐然。閣下已連續闖過 <strong id="rest-milestone">10</strong> 關！</p>
+                <div class="reward-grid">
+                    <div class="reward-card"><span>❤️</span><strong>元氣 +1</strong></div>
+                    <div class="reward-card"><span>⏳</span><strong>延時 +1</strong></div>
+                    <div class="reward-card"><span>📜</span><strong>錦囊 +1</strong></div>
+                </div>
+                <button type="button" class="btn btn-cinnabar" id="resumeArenaBtn">繼續闖關</button>
+            </div>
+        </section>
 
-            <button class="btn btn-primary" onclick="startGame()">鳴鑼開戰</button>
+        <!-- =====================================================
+             場景 2：遊戲二 — 飛花成語接龍
+        ===================================================== -->
+        <section id="scene-chain" class="scene">
+            <div class="game-board classical-card with-corners">
+                <div class="board-topbar">
+                    <button type="button" class="btn btn-ghost btn-sm" data-back-lobby>← 返回</button>
+                    <span class="board-title">成語接龍</span>
+                    <span class="mode-pill" id="chain-rule-badge">同字</span>
+                </div>
 
+                <div class="stats-dashboard">
+                    <div class="stat-item">
+                        <span class="stat-label">我方回合</span>
+                        <span class="stat-value">🌿 <span id="chain-score">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">長卷總詞</span>
+                        <span class="stat-value" id="chain-total">1</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">剩餘秒數</span>
+                        <span class="stat-value" id="chain-time-num">30s</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">文友提示</span>
+                        <span class="stat-value" id="chain-hints">📜 ×3</span>
+                    </div>
+                </div>
 
+                <div class="timer-track"><div class="timer-fill" id="chain-timer-bar"></div></div>
 
-            <div class="rules-small">
+                <!-- 電腦出招題面 -->
+                <div class="chain-prompt-box">
+                    <div class="chain-ai-label">墨客出招</div>
+                    <div class="chain-current-word" id="chain-current-word">一帆風順</div>
+                    <div class="chain-current-def" id="chain-current-def"></div>
+                    <div class="chain-target-cue" id="chain-target-cue">請接「順」字開頭之四字成語</div>
+                </div>
 
-                開放式填空：隨著題數增加，挑戰難度將逐漸攀升。<br>
+                <!-- 玩家接龍輸入米字格 -->
+                <div class="idiom-grid" id="chain-grid"></div>
 
-                考驗手腦並用：計時器持續運行，可點擊延時道具補充時間。<br>
+                <div class="feedback-msg" id="chain-msg"></div>
 
-                <span style="color: var(--accent-red);">※ 競賽期間請專注畫面，任何視窗大小變更或離開焦點將視為作弊。</span>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-celadon" id="chain-submit-btn">落筆</button>
+                    <button type="button" class="btn btn-gold" id="chain-hint-btn">📜 提示</button>
+                    <button type="button" class="btn btn-ghost" id="chain-end-btn">結算</button>
+                </div>
 
+                <!-- 接龍長卷紀錄 -->
+                <div class="chain-history-wrap">
+                    <div class="chain-history-title">接龍紀錄（點擊看釋義）</div>
+                    <div class="chain-trail" id="chain-trail"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             場景 3：遊戲三 — 觀義猜成語
+        ===================================================== -->
+        <section id="scene-quiz" class="scene">
+            <div class="game-board classical-card with-corners">
+                <div class="board-topbar">
+                    <button type="button" class="btn btn-ghost btn-sm" data-back-lobby>← 返回</button>
+                    <span class="board-title">觀義猜詞</span>
+                    <span class="mode-pill" id="quiz-mode-badge">四選一</span>
+                </div>
+
+                <div class="stats-dashboard">
+                    <div class="stat-item">
+                        <span class="stat-label">答對題數</span>
+                        <span class="stat-value">🏆 <span id="quiz-score">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">目前連勝</span>
+                        <span class="stat-value">🔥 <span id="quiz-streak">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">元氣</span>
+                        <span class="stat-value" id="quiz-hp">❤️ ×3</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">題次</span>
+                        <span class="stat-value" id="quiz-round">第 1 題</span>
+                    </div>
+                </div>
+
+                <div class="quiz-clue-card">
+                    <div class="quiz-clue-badge" id="quiz-source-badge">釋義線索</div>
+                    <p class="quiz-clue-text" id="quiz-clue-text"></p>
+                    <p class="quiz-usage-text" id="quiz-usage-text"></p>
+                </div>
+
+                <!-- 四選一選項區 -->
+                <div class="quiz-options-grid" id="quiz-options-grid"></div>
+
+                <!-- 翰林默寫輸入區 -->
+                <div id="quiz-write-area" style="display: none;">
+                    <div class="idiom-grid" id="quiz-write-grid"></div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-gold" id="quiz-write-submit">提交作答</button>
+                        <button type="button" class="btn btn-ghost" id="quiz-write-skip">揭曉答案</button>
+                    </div>
+                </div>
+
+                <!-- 答題回饋與典故解析 -->
+                <div class="quiz-explain-box" id="quiz-explain-box" style="display: none;">
+                    <div class="quiz-explain-head" id="quiz-explain-head"></div>
+                    <div class="quiz-explain-body" id="quiz-explain-body"></div>
+                    <button type="button" class="btn btn-cinnabar" id="quiz-next-btn" style="margin-top: 12px;">下一題 →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             場景 4：遊戲四 — 字海尋珠拼盤
+        ===================================================== -->
+        <section id="scene-puzzle" class="scene">
+            <div class="game-board classical-card with-corners">
+                <div class="board-topbar">
+                    <button type="button" class="btn btn-ghost btn-sm" data-back-lobby>← 返回</button>
+                    <span class="board-title">字海尋珠</span>
+                    <span class="mode-pill" id="puzzle-stage-badge">第 1 盤</span>
+                </div>
+
+                <div class="stats-dashboard">
+                    <div class="stat-item">
+                        <span class="stat-label">已破字盤</span>
+                        <span class="stat-value">🏆 <span id="puzzle-cleared">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">本盤進度</span>
+                        <span class="stat-value" id="puzzle-progress">0 / 4</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">累積尋詞</span>
+                        <span class="stat-value" id="puzzle-words-total">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">首字錦囊</span>
+                        <span class="stat-value" id="puzzle-hints">📜 ×3</span>
+                    </div>
+                </div>
+
+                <!-- 選字預覽槽 -->
+                <div class="puzzle-preview-row" id="puzzle-preview-row">
+                    <span class="preview-slot"></span>
+                    <span class="preview-slot"></span>
+                    <span class="preview-slot"></span>
+                    <span class="preview-slot"></span>
+                </div>
+
+                <!-- 4x4 十六字盤 -->
+                <div class="puzzle-matrix" id="puzzle-matrix"></div>
+
+                <div class="feedback-msg" id="puzzle-msg"></div>
+
+                <div class="btn-row">
+                    <button type="button" class="btn btn-ghost btn-sm" id="puzzle-clear-sel">重選</button>
+                    <button type="button" class="btn btn-gold btn-sm" id="puzzle-hint-btn">📜 提示</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="puzzle-shuffle-btn">重排</button>
+                    <button type="button" class="btn btn-celadon btn-sm" id="puzzle-next-stage-btn" style="display: none;">下一盤 →</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="puzzle-finish-btn">結算</button>
+                </div>
+
+                <!-- 已尋得成語卷 -->
+                <div class="puzzle-found-list" id="puzzle-found-list"></div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             場景 5：統一宣紙成就卷軸結算 (End Screen)
+        ===================================================== -->
+        <section id="scene-end" class="scene">
+            <div class="game-board classical-card with-corners center-board">
+                <h2 class="end-heading" id="end-heading">雅集結算 · 宣紙成就榜</h2>
+                <canvas id="result-canvas" width="720" height="520"></canvas>
+                <div class="btn-row" style="margin-top: 18px;">
+                    <button type="button" class="btn btn-celadon" id="downloadResultBtn">下載宣紙成就圖</button>
+                    <button type="button" class="btn btn-cinnabar" id="playAgainBtn">再戰一局</button>
+                    <button type="button" class="btn btn-ghost" data-back-lobby>返回遊藝廳</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 解答與解析彈窗（擂台與接龍釋義共用） -->
+    <div id="modal-explanation" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-scroll">
+            <div class="modal-scroll-header">
+                <h3 id="modal-title">解答與解析</h3>
+                <button type="button" class="modal-close-btn" id="expCloseBtn" aria-label="關閉">✕</button>
+            </div>
+            <div class="modal-scroll-body" id="exp-body"></div>
+            <div class="modal-scroll-footer">
+                <button type="button" class="btn btn-cinnabar" id="expConfirmBtn">繼續挑戰</button>
             </div>
 
         </div>
 
     </div>
-
-
-
-    <!-- 遊戲主介面 -->
-
-    <div id="scene-game" class="scene">
-
-        <div class="game-card">
-
-            <div class="stats-dashboard">
-
-                <div class="stat-item">
-
-                    <span class="stat-label">挑戰者</span>
-
-                    <span class="stat-value" id="display-name">-</span>
-
-                </div>
-
-                <div class="stat-item">
-
-                    <span class="stat-label">勝場</span>
-
-                    <span class="stat-value">🏆 <span id="score">0</span></span>
-
-                </div>
-
-                <div class="stat-item">
-
-                    <span class="stat-label">元氣</span>
-
-                    <span class="stat-value" id="hp-display">❤️ x10</span>
-
-                </div>
-
-                <div class="stat-item">
-
-                    <span class="stat-label">道具</span>
-
-                    <span class="stat-value" id="clock-display">⏳ x3</span>
-
-                </div>
-
-            </div>
-
-
-
-            <div id="timer-container"><div id="timer-bar"></div></div>
-
-           
-
-            <p id="potential-count" style="font-size: 0.8rem; color: #bbb; margin-bottom: 12px; font-family: var(--sans);"></p>
-
-           
-
-            <div class="idiom-grid" id="game-grid"></div>
-
-           
-
-            <div id="msg" style="min-height: 24px; margin-bottom: 15px;"></div>
-
-
-
-            <div id="action-area" class="btn-group">
-
-                <button class="btn btn-primary" id="submit-btn" onclick="checkAnswer()">提交答案</button>
-
-                <button class="btn btn-tool" id="clock-btn" onclick="useClockItem()">⏳ 延時</button>
-
-                <button class="btn btn-outline" onclick="giveUp()">放棄</button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- 解答彈窗 Modal -->
-
-    <div id="modal-explanation" class="modal-overlay">
-
-        <div class="modal-content">
-
-            <button class="modal-close" onclick="closeAndNext()">✕</button>
-
-            <div class="modal-header">
-
-                <h3 id="modal-title" style="margin:0; font-family: var(--serif); font-weight: 700;">解答與解析</h3>
-
-            </div>
-
-            <div class="modal-body" id="exp-body">
-
-                <!-- 內容動態生成 -->
-
-            </div>
-
-            <div class="modal-footer">
-
-                <button class="btn btn-primary" style="width: 100%;" onclick="closeAndNext()">繼續挑戰</button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- 中場休息 -->
-
-    <div id="scene-rest" class="scene">
-
-        <div class="game-card">
-
-            <h2 style="color: var(--accent-blue); font-family: var(--serif); font-weight: 700; font-size: 2.2rem;">☕ 小憩片刻</h2>
-
-            <div class="art-intro" style="margin-top: 15px;">
-
-                <span style="display: block; font-size: 1.1rem; color: #999;">身經百戰，文采斐然。</span>
-
-                <span style="display: block; font-size: 1.3rem; margin-top: 5px; color: var(--text-main);">
-
-                    您已連續闖過 <span id="rest-milestone" style="color: var(--accent-red); font-weight: 900;">10</span> 關
-
-                </span>
-
-            </div>
-
-           
-
-            <div class="reward-container">
-
-                <div class="reward-item">
-
-                    <span class="reward-icon">❤️</span>
-
-                    <span class="reward-text">+1</span>
-
-                </div>
-
-                <div class="reward-item">
-
-                    <span class="reward-icon">⏳</span>
-
-                    <span class="reward-text">+1</span>
-
-                </div>
-
-            </div>
-
-
-
-            <button class="btn btn-primary" style="padding: 12px 50px; font-size: 1.1rem; margin-top: 10px;" onclick="resumeGame()">繼續挑戰</button>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- 結束介面 -->
-
-    <div id="scene-end" class="scene">
-
-        <div class="game-card">
-
-            <h1 style="font-family: var(--serif); color: var(--accent-red); font-weight: 700; margin-bottom: 5px;">挑戰結束</h1>
-
-            <canvas id="result-canvas" width="600" height="450"></canvas>
-
-            <div class="btn-group" style="margin-top: 15px;">
-
-                <button class="btn btn-outline" onclick="downloadResult()">下載成就圖</button>
-
-                <button class="btn btn-primary" onclick="location.reload()">再試一次</button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-<script>
-
-    let allIdioms = [];
-
-    let currentQuestion = { baseWord: "", holeIndices: [], validAnswers: [], sortedList: [] };
-
-    let userAnswersHistory = {};
-
-    let score = 0, hp = 10, clocks = 3, playerName = "";
-
-    let timerInterval, endTime;
-
-    let isTransitioning = false, isGameActive = false, clockUsedThisRound = false;
-
-    let lastRoundWasSuccess = false;
-
-    let startWidth = window.innerWidth, startHeight = window.innerHeight;
-
-
-
-    async function loadData() {
-
-        try {
-
-            const response = await fetch('dict_revised_2015_20240927.json');
-
-            const data = await response.json();
-
-            allIdioms = data.filter(item => item['字詞名'] && item['字詞名'].length === 4);
-
-            allIdioms.sort(() => Math.random() - 0.5);
-
-            document.getElementById('potential-count').innerText = "資料載入完成，隨時可以開戰。";
-
-        } catch (e) {
-
-            document.getElementById('potential-count').innerText = "資料載入失敗。";
-
-        }
-
-    }
-
-    loadData();
-
-
-
-    const triggerAntiCheat = (msg = "🚫 心思不專！此題作廢。") => {
-
-        if (isGameActive && !isTransitioning) {
-
-            clearInterval(timerInterval);
-
-            handleWrong(msg);
-
-        }
-
-    };
-
-
-
-    document.addEventListener("visibilitychange", () => { if (document.hidden) triggerAntiCheat("🚫 離開畫面！此題作廢。"); });
-
-    window.addEventListener("blur", () => { triggerAntiCheat("🚫 失去焦點！此題作廢。"); });
-
-    window.addEventListener("resize", () => {
-
-        if (Math.abs(window.innerWidth - startWidth) > 80 || Math.abs(window.innerHeight - startHeight) > 80) {
-
-            triggerAntiCheat("🚫 視窗變動！此題作廢。");
-
-        }
-
-    });
-
-
-
-    function startGame() {
-
-        if (allIdioms.length === 0) return alert("資料載入中...");
-
-        playerName = document.getElementById('player-name').value.trim() || "無名英雄";
-
-        document.getElementById('display-name').innerText = playerName;
-
-        startWidth = window.innerWidth;
-
-        startHeight = window.innerHeight;
-
-        userAnswersHistory = {};
-
-        score = 0; hp = 10; clocks = 3;
-
-        lastRoundWasSuccess = false;
-
-        updateStatsDisplay();
-
-        switchScene('scene-game');
-
-        newQuestion();
-
-    }
-
-
-
-    function switchScene(id) {
-
-        document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
-
-        document.getElementById(id).classList.add('active');
-
-    }
-
-
-
-    function updateStatsDisplay() {
-
-        document.getElementById('score').innerText = score;
-
-        document.getElementById('hp-display').innerText = "❤️ x" + hp;
-
-        document.getElementById('clock-display').innerText = "⏳ x" + clocks;
-
-    }
-
-
-
-    function getCurrentPatternCode() {
-
-        let code = "";
-
-        for(let i=0; i<4; i++) {
-
-            code += currentQuestion.holeIndices.includes(i) ? "_" : currentQuestion.baseWord[i];
-
-        }
-
-        return code;
-
-    }
-
-
-
-    function newQuestion() {
-
-        if (hp <= 0) return endGame();
-
-        isTransitioning = false; isGameActive = true; clockUsedThisRound = false;
-
-        document.getElementById('msg').innerHTML = "";
-
-        document.getElementById('action-area').style.display = "flex";
-
-        document.getElementById('submit-btn').disabled = false;
-
-        document.getElementById('clock-btn').disabled = clocks <= 0;
-
-        closeModal();
-
-
-
-        // 核心設定：根據勝場數(score)嚴格劃分階段
-
-        let minAnswers = 50;
-
-        let forceHoleCount = 3; // 預設挖3格 (提示1字)
-
-        let randomHolesRange = null; // 用於後期隨機挖空
-
-        let isExtreme = false;
-
-
-
-        if (score >= 40) {
-
-            // 41題以後：提示1~3字 (填1~3格)，答案1+
-
-            minAnswers = 1;
-
-            randomHolesRange = [1, 2, 3]; // 挖1~3格
-
-            isExtreme = true;
-
-        } else if (score >= 30) {
-
-            // 31~40題：提示1~2字 (填2~3格)，答案10+
-
-            minAnswers = 10;
-
-            randomHolesRange = [2, 3]; // 挖2~3格
-
-        } else if (score >= 20) {
-
-            // 21~30題：固定提示1字 (填3格)，答案20+
-
-            minAnswers = 20;
-
-            forceHoleCount = 3;
-
-        } else if (score >= 10) {
-
-            // 11~20題：固定提示1字 (填3格)，答案30+
-
-            minAnswers = 30;
-
-            forceHoleCount = 3;
-
-        } else {
-
-            // 1~10題：固定提示1字 (填3格)，答案50+
-
-            minAnswers = 50;
-
-            forceHoleCount = 3;
-
-        }
-
-
-
-        let bestCandidate = null;
-
-        let attemptLimit = 3000;
-
-
-
-        while (attemptLimit--) {
-
-            const target = allIdioms[Math.floor(Math.random() * allIdioms.length)];
-
-            const word = target['字詞名'];
-
-           
-
-            // 決定本題「必須」有幾個空格 (numHoles)
-
-            let numHoles;
-
-            if (randomHolesRange) {
-
-                numHoles = randomHolesRange[Math.floor(Math.random() * randomHolesRange.length)];
-
-            } else {
-
-                numHoles = forceHoleCount;
-
-            }
-
-           
-
-            // 隨機決定空格位置
-
-            let hIndices = [];
-
-            let indices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
-
-            hIndices = indices.slice(0, numHoles).sort();
-
-
-
-            // 計算符合該組合的答案數
-
-            const matches = allIdioms.filter(item => {
-
-                for(let j=0; j<4; j++) {
-
-                    if(!hIndices.includes(j) && item['字詞名'][j] !== word[j]) return false;
-
-                }
-
-                return true;
-
-            });
-
-
-
-            // 嚴格檢查：必須符合該階段的空格數量且答案數達標
-
-            if (matches.length >= minAnswers) {
-
-                bestCandidate = { baseWord: word, holeIndices: hIndices, validAnswers: matches };
-
-                break;
-
-            }
-
-
-
-            // 備選方案：如果搜尋快結束還沒找到，暫存一個答案數最多、且空格數「絕對正確」的題目
-
-            if (!bestCandidate || (matches.length > bestCandidate.validAnswers.length)) {
-
-                // 只有當空格數完全符合預期時，才更新備選
-
-                if (hIndices.length === numHoles) {
-
-                    bestCandidate = { baseWord: word, holeIndices: hIndices, validAnswers: matches };
-
-                }
-
-            }
-
-        }
-
-
-
-        // 最後保險：確保最終題目不為空且空格數正確
-
-        currentQuestion = bestCandidate;
-
-        const potentialCount = currentQuestion.validAnswers.length;
-
-        const actualReveal = 4 - currentQuestion.holeIndices.length;
-
-
-
-        document.getElementById('potential-count').innerText =
-
-            isExtreme ? `極限挑戰：此組合共有 ${potentialCount} 個可能解 (提示 ${actualReveal} 字)` :
-
-            `此組合共有 ${potentialCount} 種可能 (提示 ${actualReveal} 字)`;
-
-       
-
-        renderGrid();
-
-        startTimer(15000 + (currentQuestion.holeIndices.length * 5000));
-
-    }
-
-
-
-    function renderGrid() {
-
-        const grid = document.getElementById('game-grid');
-
-        grid.innerHTML = "";
-
-        for (let i = 0; i < 4; i++) {
-
-            const box = document.createElement('div');
-
-            box.className = "char-box";
-
-            if (currentQuestion.holeIndices.includes(i)) {
-
-                box.innerHTML = `<input type="text" id="ans-${i}" class="game-input" data-idx="${i}" autocomplete="off">`;
-
-            } else { box.innerText = currentQuestion.baseWord[i]; }
-
-            grid.appendChild(box);
-
-        }
-
-        const inputs = document.querySelectorAll('.game-input');
-
-        if(inputs[0]) inputs[0].focus();
-
-        inputs.forEach((input, idx) => {
-
-            let isComposing = false;
-
-            input.addEventListener('compositionstart', () => { isComposing = true; });
-
-            input.addEventListener('compositionend', () => {
-
-                isComposing = false;
-
-                if (input.value && inputs[idx+1]) { inputs[idx+1].focus(); }
-
-            });
-
-            input.addEventListener('input', () => {
-
-                if (!isComposing && input.value && inputs[idx+1]) { inputs[idx+1].focus(); }
-
-            });
-
-            input.onkeydown = (e) => {
-
-                if(e.key === 'Backspace' && !input.value && inputs[idx-1]) inputs[idx-1].focus();
-
-                if(e.key === 'Enter') checkAnswer();
-
-            };
-
-        });
-
-    }
-
-
-
-    function startTimer(duration) {
-
-        clearInterval(timerInterval);
-
-        const start = Date.now();
-
-        endTime = start + duration;
-
-        timerInterval = setInterval(() => {
-
-            const now = Date.now();
-
-            const remain = Math.max(0, endTime - now);
-
-            const progress = (remain / duration) * 100;
-
-            document.getElementById('timer-bar').style.width = progress + "%";
-
-            if (remain <= 0) { clearInterval(timerInterval); handleWrong("⌛ 時間到！"); }
-
-        }, 50);
-
-    }
-
-
-
-    function useClockItem() {
-
-        if (clocks <= 0 || clockUsedThisRound || !isGameActive) return;
-
-        clocks--; clockUsedThisRound = true;
-
-        updateStatsDisplay();
-
-        endTime += 15000;
-
-        document.getElementById('msg').innerHTML = "<span style='color:var(--accent-gold)'>⏳ 時光延長 15 秒</span>";
-
-        document.getElementById('clock-btn').disabled = true;
-
-    }
-
-
-
-    function checkAnswer() {
-
-        if (isTransitioning) return;
-
-        const inputs = document.querySelectorAll('.game-input');
-
-        let attempt = "", complete = true;
-
-        for(let i=0; i<4; i++) {
-
-            if(currentQuestion.holeIndices.includes(i)) {
-
-                const val = document.getElementById(`ans-${i}`).value.trim();
-
-                if(!val) complete = false;
-
-                attempt += val;
-
-            } else { attempt += currentQuestion.baseWord[i]; }
-
-        }
-
-        if(!complete) return;
-
-        const found = allIdioms.find(item => item['字詞名'] === attempt);
-
-        if (found) {
-
-            const word = found['字詞名'];
-
-            const pattern = getCurrentPatternCode();
-
-            if (userAnswersHistory[pattern] && userAnswersHistory[pattern].has(word)) {
-
-                document.getElementById('msg').innerHTML = `<span style="color:orange">⚠️ 在此填空組合下，「${word}」已用過！</span>`;
-
-                return;
-
-            }
-
-            clearInterval(timerInterval);
-
-            isTransitioning = true; isGameActive = false;
-
-            lastRoundWasSuccess = true;
-
-            score++;
-
-            if (!userAnswersHistory[pattern]) userAnswersHistory[pattern] = new Set();
-
-            userAnswersHistory[pattern].add(word);
-
-            updateStatsDisplay();
-
-            document.getElementById('msg').innerHTML = `<span style="color:green">✨ 正確：${attempt}</span>`;
-
-            showExplanations(found, true);
-
-        } else {
-
-            clearInterval(timerInterval);
-
-            isTransitioning = true; isGameActive = false;
-
-            lastRoundWasSuccess = false;
-
-            handleWrong("❌ 查無此詞", attempt);
-
-        }
-
-    }
-
-
-
-    function handleWrong(reason, attempt) {
-
-        clearInterval(timerInterval);
-
-        isTransitioning = true; isGameActive = false;
-
-        lastRoundWasSuccess = false;
-
-        hp--; updateStatsDisplay();
-
-        document.getElementById('msg').innerHTML = `<span style="color:var(--accent-red)">${reason}</span>`;
-
-        showExplanations(null, false);
-
-    }
-
-
-
-    function showExplanations(userFound, isSuccess) {
-
-        const modal = document.getElementById('modal-explanation');
-
-        const body = document.getElementById('exp-body');
-
-        const title = document.getElementById('modal-title');
-
-        let list = [...currentQuestion.validAnswers];
-
-        if (userFound) { list = [userFound, ...list.filter(a => a['字詞名'] !== userFound['字詞名'])]; }
-
-        title.innerText = isSuccess ? "✅ 正確解鎖" : "💡 可惜了，正確答案參考：";
-
-        let html = "";
-
-        list.forEach(item => {
-
-            const cleanDef = item['釋義'].replace(/<[^>]*>/g, '').slice(0, 150);
-
-            html += `<div class="idiom-list-item">
-
-                        <span class="idiom-title">【${item['字詞名']}】</span>
-
-                        <div class="idiom-def">${cleanDef}...</div>
-
-                     </div>`;
-
-        });
-
-        body.innerHTML = html;
-
-        modal.style.display = "flex";
-
-    }
-
-
-
-    function closeModal() { document.getElementById('modal-explanation').style.display = "none"; }
-
-    function closeAndNext() { closeModal(); handleNextStep(); }
-
-    function handleNextStep() {
-
-        if (hp <= 0) { endGame(); return; }
-
-        if (lastRoundWasSuccess && score > 0 && score % 10 === 0) { showRestScene(); } else { newQuestion(); }
-
-    }
-
-    function showRestScene() { document.getElementById('rest-milestone').innerText = score; switchScene('scene-rest'); }
-
-   
-
-    function resumeGame() {
-
-        hp = Math.min(10, hp + 1);
-
-        clocks++;
-
-        updateStatsDisplay();
-
-        switchScene('scene-game');
-
-        newQuestion();
-
-    }
-
-
-
-    function giveUp() { if (!isGameActive) return; handleWrong("已放棄"); }
-
-    function getRankInfo(s) {
-
-        if (s >= 50) return { title: "【筆落驚風雨】", desc: "登峰造極，曠古絕倫" };
-
-        if (s >= 40) return { title: "【才高八斗】", desc: "驚才絕豔，翰林名宿" };
-
-        if (s >= 30) return { title: "【胸藏錦繡】", desc: "博古通今，學富五車" };
-
-        if (s >= 20) return { title: "【斐然成章】", desc: "辭藻清麗，才氣初展" };
-
-        if (s >= 10) return { title: "【略通文墨】", desc: "筆耕不輟，漸入佳境" };
-
-        return { title: "【尋章摘句】", desc: "字海浮沈，猶需砥礪" };
-
-    }
-
-    function endGame() { isGameActive = false; clearInterval(timerInterval); closeModal(); switchScene('scene-end'); drawResult(); }
-
-    function drawResult() {
-
-        const canvas = document.getElementById('result-canvas');
-
-        const ctx = canvas.getContext('2d');
-
-        const rank = getRankInfo(score);
-
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 600, 450);
-
-        ctx.strokeStyle = "#eee"; ctx.lineWidth = 15; ctx.strokeRect(0, 0, 600, 450);
-
-        ctx.fillStyle = "#2c3e50"; ctx.textAlign = "center";
-
-        ctx.font = "600 30px 'Noto Serif TC'"; ctx.fillText("成語擂台成就榜", 300, 80);
-
-        ctx.font = "700 120px 'Noto Serif TC'"; ctx.fillStyle = "#a63d33"; ctx.fillText(`${score}`, 300, 220);
-
-        ctx.font = "600 34px 'Noto Serif TC'"; ctx.fillStyle = "#2c3e50"; ctx.fillText(rank.title, 300, 315);
-
-        ctx.font = "22px 'Noto Serif TC'"; ctx.fillStyle = "#7f8c8d"; ctx.fillText(rank.desc, 300, 360);
-
-        ctx.font = "600 20px 'Noto Serif TC'"; ctx.fillStyle = "#34495e"; ctx.fillText(`挑戰者：${playerName}`, 300, 410);
-
-    }
-
-    function downloadResult() {
-
-        const link = document.createElement('a');
-
-        link.download = `rank_${playerName}.png`;
-
-        link.href = document.getElementById('result-canvas').toDataURL();
-
-        link.click();
-
-    }
-
-</script>
 
 </body>
 

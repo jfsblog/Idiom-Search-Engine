@@ -1,0 +1,596 @@
+/* =========================================================
+   墨韻詞林 · 古典文藝主題樣式系統 (theme.css)
+   靈感源自宋代美學、宣紙書卷、硃砂印章與遠山墨韻
+========================================================= */
+
+:root {
+    /* 傳統中國色盤 */
+    --paper-bg: #f5f0e5;
+    --paper-deep: #eae1cf;
+    --card-bg: rgba(253, 250, 243, 0.94);
+    --card-solid: #fdfaf3;
+    --ink-deep: #24201c;
+    --ink-body: #3e3832;
+    --ink-muted: #6c6358;
+    --ink-light: #968c7e;
+
+    --cinnabar: #9b3026;
+    --cinnabar-dark: #7a221a;
+    --cinnabar-soft: rgba(155, 48, 38, 0.09);
+    --cinnabar-border: rgba(155, 48, 38, 0.28);
+
+    --celadon: #395754;
+    --celadon-dark: #283f3d;
+    --celadon-soft: rgba(57, 87, 84, 0.1);
+
+    --gold: #ae853d;
+    --gold-soft: rgba(174, 133, 61, 0.14);
+
+    --border-ink: rgba(74, 62, 48, 0.16);
+    --border-strong: rgba(74, 62, 48, 0.3);
+
+    --shadow-soft: 0 8px 28px rgba(42, 33, 23, 0.06);
+    --shadow-card: 0 12px 36px rgba(42, 33, 23, 0.08);
+    --shadow-modal: 0 24px 64px rgba(26, 20, 14, 0.24);
+
+    /* 字體系統 */
+    --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+    --font-kai: 'LXGW WenKai TC', 'Noto Serif TC', 'DFKai-SB', 'BiauKai', serif;
+    --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --nav-height: 60px;
+    --subnav-height: 56px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: var(--nav-height) 0 0 0;
+    min-height: 100vh;
+    background-color: var(--paper-bg);
+    background-image:
+        radial-gradient(ellipse at 18% 0%, rgba(174, 133, 61, 0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 15%, rgba(57, 87, 84, 0.06) 0%, transparent 50%),
+        linear-gradient(180deg, #f7f2e8 0%, #f3ecde 100%);
+    color: var(--ink-deep);
+    font-family: var(--font-sans);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+}
+
+/* 宣紙微細纖維紋理（純 SVG noise，不阻擋互動） */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 內容容器層級高於宣紙紋理 */
+.page-shell, main, footer, .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* =========================================================
+   硃砂印章元件
+========================================================= */
+.seal-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    border-radius: 3px;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.seal-solid {
+    background: var(--cinnabar);
+    color: #fbf7ef;
+    padding: 5px 4px;
+    font-size: 0.78rem;
+    box-shadow: 0 2px 6px rgba(155, 48, 38, 0.28), inset 0 0 0 1px rgba(255, 248, 238, 0.25);
+}
+
+.seal-outline {
+    background: rgba(155, 48, 38, 0.04);
+    color: var(--cinnabar);
+    border: 1.5px solid var(--cinnabar);
+    padding: 4px 3px;
+    font-size: 0.72rem;
+}
+
+.seal-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.68rem;
+    color: var(--cinnabar);
+    border: 1px solid var(--cinnabar-border);
+    background: var(--cinnabar-soft);
+    border-radius: 2px;
+    padding: 0 5px;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+/* =========================================================
+   線裝書卷卡片與角飾
+========================================================= */
+.classical-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-ink);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    position: relative;
+}
+
+.classical-card.with-corners::before,
+.classical-card.with-corners::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    border-color: rgba(155, 48, 38, 0.32);
+    border-style: solid;
+}
+
+.classical-card.with-corners::before {
+    top: 8px;
+    left: 8px;
+    border-width: 1.5px 0 0 1.5px;
+}
+
+.classical-card.with-corners::after {
+    bottom: 8px;
+    right: 8px;
+    border-width: 0 1.5px 1.5px 0;
+}
+
+/* 古典分隔線 */
+.ink-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 22px 0;
+    color: var(--ink-light);
+    font-family: var(--font-kai);
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+}
+
+.ink-divider::before,
+.ink-divider::after {
+    content: "";
+    flex: 1;
+    max-width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+}
+
+/* =========================================================
+   按鈕系統
+========================================================= */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 9px 18px;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.btn-cinnabar {
+    background: var(--cinnabar);
+    color: #fdf9f2;
+    box-shadow: 0 3px 10px rgba(155, 48, 38, 0.22);
+}
+
+.btn-cinnabar:hover:not(:disabled) {
+    background: var(--cinnabar-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(155, 48, 38, 0.3);
+}
+
+.btn-celadon {
+    background: var(--celadon);
+    color: #f8f6f0;
+    box-shadow: 0 3px 10px rgba(57, 87, 84, 0.2);
+}
+
+.btn-celadon:hover:not(:disabled) {
+    background: var(--celadon-dark);
+    transform: translateY(-1px);
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: #fffdf8;
+    box-shadow: 0 3px 10px rgba(174, 133, 61, 0.24);
+}
+
+.btn-gold:hover:not(:disabled) {
+    background: #98712e;
+    transform: translateY(-1px);
+}
+
+.btn-ghost {
+    background: rgba(255, 252, 245, 0.7);
+    color: var(--ink-body);
+    border-color: var(--border-strong);
+}
+
+.btn-ghost:hover:not(:disabled) {
+    border-color: var(--cinnabar);
+    color: var(--cinnabar);
+    background: #fffdf8;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.84rem;
+}
+
+/* =========================================================
+   書法米字格輸入框
+========================================================= */
+.mizige-input {
+    --tile-size: 68px;
+    width: var(--tile-size);
+    height: var(--tile-size);
+    font-size: 36px;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--ink-deep);
+    text-align: center;
+    padding: 0;
+    margin: 0;
+    border: 1.5px solid var(--cinnabar-border);
+    border-radius: 4px;
+    outline: none;
+    background-color: #fdfaf2;
+    box-shadow: inset 0 0 0 3px rgba(253, 250, 242, 0.9), inset 0 0 0 4px rgba(155, 48, 38, 0.12);
+    background-image:
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgba(155, 48, 38, 0.14) calc(50% - 0.5px), rgba(155, 48, 38, 0.14) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(155, 48, 38, 0.14) calc(50% - 0.5px), rgba(155, 48, 38, 0.14) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(155, 48, 38, 0.08) calc(50% - 0.5px), rgba(155, 48, 38, 0.08) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(155, 48, 38, 0.08) calc(50% - 0.5px), rgba(155, 48, 38, 0.08) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mizige-input::placeholder {
+    color: rgba(150, 140, 126, 0.45);
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.mizige-input:focus {
+    border-color: var(--cinnabar);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(155, 48, 38, 0.16), inset 0 0 0 3px rgba(253, 250, 242, 0.9), inset 0 0 0 4px rgba(155, 48, 38, 0.2);
+}
+
+.mizige-input:disabled {
+    background-color: #efeae0;
+    color: var(--ink-light);
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   載入中墨韻遮罩
+========================================================= */
+#loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--paper-bg);
+    z-index: 10050;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+#loader-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-seal {
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--cinnabar);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--cinnabar);
+    background: var(--cinnabar-soft);
+    position: relative;
+    animation: sealPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes sealPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(155, 48, 38, 0.2); }
+    50% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(155, 48, 38, 0); }
+}
+
+.loader-text {
+    font-family: var(--font-kai);
+    font-size: 1.08rem;
+    color: var(--celadon);
+    letter-spacing: 0.15em;
+}
+
+#progress-percent {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--cinnabar);
+}
+
+/* =========================================================
+   古典彈窗系統
+========================================================= */
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10040;
+    background: rgba(28, 23, 18, 0.52);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-scroll {
+    background: var(--card-solid);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    width: 100%;
+    max-width: 680px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+    animation: scrollUnfold 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scrollUnfold {
+    from { opacity: 0; transform: translateY(18px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-scroll-header {
+    padding: 20px 28px 16px;
+    border-bottom: 1px solid var(--border-ink);
+    background: linear-gradient(180deg, #faf5ea 0%, #fdfaf3 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.modal-scroll-header h2,
+.modal-scroll-header h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    color: var(--ink-deep);
+    letter-spacing: 0.1em;
+}
+
+.modal-close-btn {
+    background: transparent;
+    border: 1px solid var(--border-ink);
+    color: var(--ink-muted);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.modal-close-btn:hover {
+    border-color: var(--cinnabar);
+    color: var(--cinnabar);
+    background: var(--cinnabar-soft);
+}
+
+.modal-scroll-body {
+    padding: 22px 28px;
+    overflow-y: auto;
+    flex: 1;
+    color: var(--ink-body);
+    font-size: 0.96rem;
+    line-height: 1.85;
+}
+
+.modal-scroll-body h3 {
+    font-family: var(--font-serif);
+    color: var(--celadon);
+    border-left: 3px solid var(--cinnabar);
+    padding-left: 11px;
+    margin: 22px 0 10px;
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+}
+
+.modal-scroll-body h3:first-child {
+    margin-top: 0;
+}
+
+.modal-scroll-body a {
+    color: var(--cinnabar);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--cinnabar-border);
+}
+
+.modal-scroll-body a:hover {
+    border-bottom-style: solid;
+}
+
+.modal-scroll-footer {
+    padding: 14px 28px;
+    border-top: 1px solid var(--border-ink);
+    background: #faf5ea;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* =========================================================
+   浮動墨韻提示 Toast
+========================================================= */
+.ink-toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(36, 32, 28, 0.92);
+    color: #faf5ea;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(174, 133, 61, 0.45);
+    font-family: var(--font-kai);
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    z-index: 10060;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+.ink-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* =========================================================
+   典雅頁尾
+========================================================= */
+.site-footer {
+    max-width: 980px;
+    margin: 56px auto 0;
+    padding: 26px 20px 42px;
+    border-top: 1px solid var(--border-ink);
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+}
+
+.footer-poem {
+    font-family: var(--font-kai);
+    font-size: 0.96rem;
+    color: var(--celadon);
+    letter-spacing: 0.16em;
+    margin-bottom: 10px;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 8px;
+}
+
+.footer-links a,
+.footer-links button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--ink-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover,
+.footer-links button:hover {
+    color: var(--cinnabar);
+}
+
+/* 自訂捲軸 */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(74, 62, 48, 0.05);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(74, 62, 48, 0.24);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(155, 48, 38, 0.45);
+}
+
+@media (max-width: 600px) {
+    .modal-scroll-header,
+    .modal-scroll-body,
+    .modal-scroll-footer {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+}
