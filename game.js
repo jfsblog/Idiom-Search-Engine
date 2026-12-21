@@ -2,15 +2,13 @@
    墨韻詞林 · 雅集遊藝館四款成語小遊戲 (game.js)
    1. 成語擂台挑戰賽（開放式填空闖關 + 防切窗開關 + 錦囊 + 宣紙卷軸）
    2. 飛花成語接龍（人機對弈 + 同字/同音雙模式）
-   3. 觀義猜成語（雅集四選一 / 翰林默寫）
+   3. 觀義猜成語（四選一 / 填空）
    4. 字海尋珠拼盤（4×4 十六字盤尋詞）
 ========================================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const BEST_KEY = 'moyun_idiom_game_bests_v2';
     const NAME_KEY = 'moyun_player_name_v2';
 
-    const bestScores = loadBests();
     let activeGame = null; // 'arena' | 'chain' | 'quiz' | 'puzzle'
     let lastEndPayload = null;
     let modalOnConfirm = null;
@@ -28,29 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const playerNameInput = document.getElementById('player-name');
 
     // ---------------- 共用工具 ----------------
-    function loadBests() {
-        try {
-            return Object.assign({ arena: 0, chain: 0, quiz: 0, puzzle: 0 }, JSON.parse(localStorage.getItem(BEST_KEY) || '{}'));
-        } catch {
-            return { arena: 0, chain: 0, quiz: 0, puzzle: 0 };
-        }
-    }
-
-    function saveBest(key, value) {
-        if (value > (bestScores[key] || 0)) {
-            bestScores[key] = value;
-            try { localStorage.setItem(BEST_KEY, JSON.stringify(bestScores)); } catch {}
-            renderBestBadges();
-        }
-    }
-
-    function renderBestBadges() {
-        document.getElementById('best-arena').textContent = bestScores.arena;
-        document.getElementById('best-chain').textContent = bestScores.chain;
-        document.getElementById('best-quiz').textContent = bestScores.quiz;
-        document.getElementById('best-puzzle').textContent = bestScores.puzzle;
-    }
-
     function getPlayerName() {
         const val = playerNameInput.value.trim();
         if (val) {
@@ -401,7 +376,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function finishArena() {
-        saveBest('arena', arena.score);
         showEndCanvas({
             gameKey: 'arena',
             banner: '成語擂台成就榜',
@@ -705,7 +679,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function finishChain(reasonText) {
         chain.isActive = false;
         clearInterval(chain.timerInterval);
-        saveBest('chain', chain.playerTurns);
         const s = chain.playerTurns;
         const rank = s >= 25 ? { title: '【出口成章】', desc: '行雲流水，妙語連珠' }
             : s >= 15 ? { title: '【對答如流】', desc: '思如泉湧，詞鋒犀利' }
@@ -747,7 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // =========================================================
-    // 遊戲三：觀義猜成語（雅集四選一 / 翰林默寫）
+    // 遊戲三：觀義猜成語（四選一 / 填空）
     // =========================================================
     const quiz = {
         mode: 'choice',
@@ -755,9 +728,11 @@ document.addEventListener('DOMContentLoaded', () => {
         streak: 0,
         maxStreak: 0,
         hp: 3,
+        hints: 3,
         round: 0,
         used: new Set(),
         current: null,
+        revealIndices: [],
         answered: false
     };
 
@@ -769,10 +744,11 @@ document.addEventListener('DOMContentLoaded', () => {
         quiz.streak = 0;
         quiz.maxStreak = 0;
         quiz.hp = 3;
+        quiz.hints = 3;
         quiz.round = 0;
         quiz.used = new Set();
 
-        document.getElementById('quiz-mode-badge').textContent = quiz.mode === 'choice' ? '雅集四選一' : '翰林默寫';
+        document.getElementById('quiz-mode-badge').textContent = quiz.mode === 'choice' ? '四選一' : '填空';
         switchScene('scene-quiz');
         nextQuizQuestion();
     }
@@ -840,24 +816,44 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             optGrid.style.display = 'none';
             writeArea.style.display = 'block';
-            const revealIdx = Math.floor(Math.random() * 4);
-            quiz.revealIdx = revealIdx;
-
-            const writeGrid = document.getElementById('quiz-write-grid');
-            writeGrid.innerHTML = '';
-            for (let i = 0; i < 4; i++) {
-                const tile = document.createElement('div');
-                if (i === revealIdx) {
-                    tile.className = 'char-tile is-fixed-accent';
-                    tile.textContent = target.word[i];
-                } else {
-                    tile.className = 'char-tile is-input-wrap';
-                    tile.innerHTML = `<input type="text" id="quiz-ans-${i}" class="mizige-input" maxlength="1" autocomplete="off" aria-label="第${i + 1}字">`;
-                }
-                writeGrid.appendChild(tile);
-            }
-            wireMizigeInputs(writeGrid, handleQuizWriteSubmit);
+            // 填空模式預設揭示 2 字（填 2 格），並提供 3 次「提示一字」降低門檻
+            quiz.revealIndices = shuffle([0, 1, 2, 3]).slice(0, 2);
+            renderQuizWriteGrid();
+            updateQuizHintBtn();
         }
+    }
+
+    function updateQuizHintBtn() {
+        const btn = document.getElementById('quiz-write-hint');
+        if (!btn) return;
+        const hiddenCount = 4 - quiz.revealIndices.length;
+        btn.textContent = `📜 提示一字 (${quiz.hints})`;
+        btn.disabled = quiz.hints <= 0 || hiddenCount <= 1 || quiz.answered;
+    }
+
+    function renderQuizWriteGrid(preserveValues = false) {
+        const prevVals = {};
+        if (preserveValues) {
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`quiz-ans-${i}`);
+                if (el) prevVals[i] = el.value;
+            }
+        }
+        const writeGrid = document.getElementById('quiz-write-grid');
+        writeGrid.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+            const tile = document.createElement('div');
+            if (quiz.revealIndices.includes(i)) {
+                tile.className = 'char-tile is-fixed-accent';
+                tile.textContent = quiz.current.word[i];
+            } else {
+                tile.className = 'char-tile is-input-wrap';
+                const valAttr = prevVals[i] ? ` value="${escapeHTML(prevVals[i])}"` : '';
+                tile.innerHTML = `<input type="text" id="quiz-ans-${i}" class="mizige-input" maxlength="1" autocomplete="off" aria-label="第${i + 1}字"${valAttr}>`;
+            }
+            writeGrid.appendChild(tile);
+        }
+        wireMizigeInputs(writeGrid, handleQuizWriteSubmit);
     }
 
     function handleQuizChoice(chosen, btnEl) {
@@ -878,7 +874,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (quiz.answered) return;
         let attempt = '';
         for (let i = 0; i < 4; i++) {
-            if (i === quiz.revealIdx) {
+            if (quiz.revealIndices.includes(i)) {
                 attempt += quiz.current.word[i];
             } else {
                 const val = (document.getElementById(`quiz-ans-${i}`).value || '').trim();
@@ -887,7 +883,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         quiz.answered = true;
-        resolveQuizAnswer(attempt === quiz.current.word, attempt);
+        updateQuizHintBtn();
+        // 寬容判定：完全相符，或為教育部《成語典》收錄之近義成語亦算答對
+        const isSynonymMatch = Array.isArray(quiz.current.synonyms) && quiz.current.synonyms.includes(attempt);
+        resolveQuizAnswer(attempt === quiz.current.word || isSynonymMatch, attempt);
     }
 
     function resolveQuizAnswer(isCorrect, userAttempt = '') {
@@ -921,7 +920,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function finishQuiz() {
-        saveBest('quiz', quiz.score);
         const s = quiz.score;
         const rank = s >= 25 ? { title: '【博古通今】', desc: '典故如數家珍，學識淵博' }
             : s >= 15 ? { title: '【目識心記】', desc: '辨義精準，涵養深厚' }
@@ -935,16 +933,26 @@ document.addEventListener('DOMContentLoaded', () => {
             score: s,
             unit: '題',
             rank,
-            extra: `${quiz.mode === 'choice' ? '雅集四選一' : '翰林默寫'} · 最高連勝 ${quiz.maxStreak} 題`,
+            extra: `${quiz.mode === 'choice' ? '四選一' : '填空'} · 最高連勝 ${quiz.maxStreak} 題`,
             replay: startQuiz
         });
     }
 
     document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
     document.getElementById('quiz-write-submit').addEventListener('click', handleQuizWriteSubmit);
+    document.getElementById('quiz-write-hint').addEventListener('click', () => {
+        if (quiz.answered || quiz.hints <= 0) return;
+        const hidden = [0, 1, 2, 3].filter(i => !quiz.revealIndices.includes(i));
+        if (hidden.length <= 1) return;
+        quiz.hints--;
+        quiz.revealIndices.push(hidden[0]);
+        renderQuizWriteGrid(true);
+        updateQuizHintBtn();
+    });
     document.getElementById('quiz-write-skip').addEventListener('click', () => {
         if (!quiz.answered) {
             quiz.answered = true;
+            updateQuizHintBtn();
             resolveQuizAnswer(false);
         }
     });
@@ -1098,7 +1106,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (puzzle.foundWords.size === 4) {
                     puzzle.clearedStages++;
                     if (puzzle.clearedStages % 2 === 0) puzzle.hints++; // 每破 2 盤補 1 錦囊
-                    saveBest('puzzle', puzzle.clearedStages);
                     document.getElementById('puzzle-msg').innerHTML = `<span style="color:var(--cinnabar)">🎉 第 ${puzzle.stage} 盤全數破局！</span>`;
                     document.getElementById('puzzle-next-stage-btn').style.display = 'inline-flex';
                 }
@@ -1134,7 +1141,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function finishPuzzle() {
-        saveBest('puzzle', puzzle.clearedStages);
         const s = puzzle.clearedStages;
         const rank = s >= 10 ? { title: '【慧眼識珠】', desc: '字海明察秋毫，無往不利' }
             : s >= 5 ? { title: '【珠聯璧合】', desc: '點字成章，妙手偶得' }
@@ -1330,9 +1336,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // =========================================================
+    // 整張遊戲卡片皆可點擊直接開局（點擊選項開關時不誤觸）
+    // =========================================================
+    const launchers = {
+        arena: startArena,
+        chain: startChain,
+        quiz: startQuiz,
+        puzzle: startPuzzle
+    };
+    document.querySelectorAll('.game-mode-card[data-launch]').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('button, input, label, .seg-group')) return;
+            const fn = launchers[card.dataset.launch];
+            if (typeof fn === 'function') fn();
+        });
+    });
+
+    // =========================================================
     // 初始化載入資料庫
     // =========================================================
-    renderBestBadges();
 
     (async function init() {
         try {

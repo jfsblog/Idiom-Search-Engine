@@ -58,83 +58,83 @@
 
             <div class="games-grid">
                 <!-- 遊戲一：成語擂台 -->
-                <article class="game-mode-card classical-card">
-                    <div class="mode-card-head">
-                        <span class="seal-stamp seal-outline">擂台</span>
-                        <div>
+                <article class="game-mode-card classical-card" data-launch="arena">
+                    <div class="mode-cover">
+                        <img src="images/game-arena.jpg" alt="成語擂台水墨插畫" loading="eager">
+                        <span class="seal-stamp seal-solid mode-cover-seal">擂台</span>
+                    </div>
+                    <div class="mode-card-body">
+                        <div class="mode-card-head">
                             <h2>成語擂台</h2>
                             <span class="mode-tag">依提示字填空，限時闖關</span>
                         </div>
-                    </div>
-                    <div class="mode-options">
-                        <label class="mini-checkbox">
-                            <input type="checkbox" id="opt-anticheat" checked>
-                            <span>防切窗監考</span>
-                        </label>
-                    </div>
-                    <div class="mode-card-foot">
-                        <span class="best-badge">最高 <strong id="best-arena">0</strong> 關</span>
-                        <button type="button" class="btn btn-cinnabar btn-sm" id="startArenaBtn">開始</button>
+                        <div class="mode-card-foot">
+                            <label class="mini-checkbox">
+                                <input type="checkbox" id="opt-anticheat" checked>
+                                <span>防切窗監考</span>
+                            </label>
+                            <button type="button" class="btn btn-cinnabar btn-sm" id="startArenaBtn">開始</button>
+                        </div>
                     </div>
                 </article>
 
                 <!-- 遊戲二：飛花成語接龍 -->
-                <article class="game-mode-card classical-card">
-                    <div class="mode-card-head">
-                        <span class="seal-stamp seal-outline">接龍</span>
-                        <div>
+                <article class="game-mode-card classical-card" data-launch="chain">
+                    <div class="mode-cover">
+                        <img src="images/game-chain.jpg" alt="成語接龍水墨插畫" loading="eager">
+                        <span class="seal-stamp seal-solid mode-cover-seal">接龍</span>
+                    </div>
+                    <div class="mode-card-body">
+                        <div class="mode-card-head">
                             <h2>成語接龍</h2>
                             <span class="mode-tag">與電腦輪流首尾相接</span>
                         </div>
-                    </div>
-                    <div class="mode-options">
-                        <div class="seg-group" role="group" aria-label="接龍規則">
-                            <button type="button" class="seg-btn active" data-chain-rule="exact">同字</button>
-                            <button type="button" class="seg-btn" data-chain-rule="homophone" id="btnHomophoneRule">同音</button>
+                        <div class="mode-card-foot">
+                            <div class="seg-group" role="group" aria-label="接龍規則">
+                                <button type="button" class="seg-btn active" data-chain-rule="exact">同字</button>
+                                <button type="button" class="seg-btn" data-chain-rule="homophone" id="btnHomophoneRule">同音</button>
+                            </div>
+                            <button type="button" class="btn btn-celadon btn-sm" id="startChainBtn">開始</button>
                         </div>
-                    </div>
-                    <div class="mode-card-foot">
-                        <span class="best-badge">最高 <strong id="best-chain">0</strong> 句</span>
-                        <button type="button" class="btn btn-celadon btn-sm" id="startChainBtn">開始</button>
                     </div>
                 </article>
 
                 <!-- 遊戲三：觀義猜成語 -->
-                <article class="game-mode-card classical-card">
-                    <div class="mode-card-head">
-                        <span class="seal-stamp seal-outline">拾貝</span>
-                        <div>
+                <article class="game-mode-card classical-card" data-launch="quiz">
+                    <div class="mode-cover">
+                        <img src="images/game-quiz.jpg" alt="觀義猜詞水墨插畫" loading="eager">
+                        <span class="seal-stamp seal-solid mode-cover-seal">拾貝</span>
+                    </div>
+                    <div class="mode-card-body">
+                        <div class="mode-card-head">
                             <h2>觀義猜詞</h2>
                             <span class="mode-tag">看釋義猜出正確成語</span>
                         </div>
-                    </div>
-                    <div class="mode-options">
-                        <div class="seg-group" role="group" aria-label="猜題模式">
-                            <button type="button" class="seg-btn active" data-quiz-mode="choice">四選一</button>
-                            <button type="button" class="seg-btn" data-quiz-mode="write">默寫</button>
+                        <div class="mode-card-foot">
+                            <div class="seg-group" role="group" aria-label="猜題模式">
+                                <button type="button" class="seg-btn active" data-quiz-mode="choice">四選一</button>
+                                <button type="button" class="seg-btn" data-quiz-mode="write">填空</button>
+                            </div>
+                            <button type="button" class="btn btn-gold btn-sm" id="startQuizBtn">開始</button>
                         </div>
-                    </div>
-                    <div class="mode-card-foot">
-                        <span class="best-badge">最高 <strong id="best-quiz">0</strong> 題</span>
-                        <button type="button" class="btn btn-gold btn-sm" id="startQuizBtn">開始</button>
                     </div>
                 </article>
 
                 <!-- 遊戲四：字海尋珠 -->
-                <article class="game-mode-card classical-card">
-                    <div class="mode-card-head">
-                        <span class="seal-stamp seal-outline">尋珠</span>
-                        <div>
+                <article class="game-mode-card classical-card" data-launch="puzzle">
+                    <div class="mode-cover">
+                        <img src="images/game-puzzle.jpg" alt="字海尋珠水墨插畫" loading="eager">
+                        <span class="seal-stamp seal-solid mode-cover-seal">尋珠</span>
+                    </div>
+                    <div class="mode-card-body">
+                        <div class="mode-card-head">
                             <h2>字海尋珠</h2>
                             <span class="mode-tag">在 16 字盤中點出 4 個成語</span>
                         </div>
-                    </div>
-                    <div class="mode-options">
-                        <span class="mode-note">免打字 · 點選四字成詞</span>
-                    </div>
-                    <div class="mode-card-foot">
-                        <span class="best-badge">最高 <strong id="best-puzzle">0</strong> 盤</span>
-                        <button type="button" class="btn btn-cinnabar btn-sm" id="startPuzzleBtn">開始</button>
+                        <div class="mode-card-foot">
+                            <span class="mode-note">免打字 · 點選四字成詞</span>
+                            <button type="button" class="btn btn-cinnabar btn-sm" id="startPuzzleBtn">開始</button>
+                        </div>
                     </div>
                 </article>
             </div>
@@ -302,12 +302,13 @@
                 <!-- 四選一選項區 -->
                 <div class="quiz-options-grid" id="quiz-options-grid"></div>
 
-                <!-- 翰林默寫輸入區 -->
+                <!-- 填空輸入區 -->
                 <div id="quiz-write-area" style="display: none;">
                     <div class="idiom-grid" id="quiz-write-grid"></div>
                     <div class="btn-row">
-                        <button type="button" class="btn btn-gold" id="quiz-write-submit">提交作答</button>
-                        <button type="button" class="btn btn-ghost" id="quiz-write-skip">揭曉答案</button>
+                        <button type="button" class="btn btn-gold" id="quiz-write-submit">提交</button>
+                        <button type="button" class="btn btn-celadon" id="quiz-write-hint">📜 提示一字 (3)</button>
+                        <button type="button" class="btn btn-ghost" id="quiz-write-skip">看答案</button>
                     </div>
                 </div>
 
